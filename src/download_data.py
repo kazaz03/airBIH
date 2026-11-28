@@ -67,7 +67,8 @@ def download_metar():
     ]
     body = fetch(METAR_API + "?" + urllib.parse.urlencode(params))
     (RAW / "metar_lqsa.csv").write_bytes(body)
-    print(f"METAR LQSA: {body.count(b'\n') - 1} redova")
+    rows = body.count(b"\n") - 1
+    print(f"METAR LQSA: {rows} redova")
 
 
 def download_open_meteo(api, variables, name, extra=None):

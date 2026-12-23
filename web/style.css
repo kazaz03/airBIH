@@ -1,0 +1,51 @@
+:root { --air: #e4e4dc; --ink: #000; }
+* { box-sizing: border-box; margin: 0; }
+body {
+  min-height: 100dvh; display: flex; flex-direction: column;
+  padding: 0 clamp(16px, 4vw, 56px);
+  background: var(--air); color: var(--ink);
+  font: 400 17px/1.45 Barlow, sans-serif;
+}
+body[data-level="0"] { --air: #bfe3d6; }
+body[data-level="1"] { --air: #cfe0a8; }
+body[data-level="2"] { --air: #f2d36b; }
+body[data-level="3"] { --air: #ee9a6c; }
+body[data-level="4"] { --air: #dd8a9a; }
+body[data-level="5"] { --air: #bd97c8; }
+
+header { display: flex; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 3px solid var(--ink); }
+header span { margin-left: auto; text-align: right; }
+button { font: inherit; color: inherit; cursor: pointer; }
+#refresh { background: var(--ink); color: var(--air); border: 0; padding: 8px 20px; font-weight: 600; }
+#refresh:disabled { opacity: .5; cursor: wait; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+main { flex: 1; display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: auto 1fr; gap: 24px 48px; padding: 24px 0; }
+h1, h2 { font-family: "Barlow Condensed", sans-serif; line-height: 1; }
+h1 { font-size: clamp(48px, 7.5vw, 112px); font-weight: 700; text-wrap: balance; }
+#advice { font-size: 22px; font-weight: 600; max-width: 34ch; margin: 18px 0 8px; }
+
+figure { display: flex; flex-direction: column; min-width: 0; }
+canvas { width: 100%; max-height: 300px; border: 3px solid var(--ink); }
+figcaption { padding-top: 6px; }
+
+.day { grid-column: 1 / -1; display: flex; flex-direction: column; min-width: 0; }
+h2 { font-size: 32px; font-weight: 500; }
+.hint { font-size: 15px; margin: 4px 0 8px; }
+#chart { flex: 1; min-height: 210px; display: flex; gap: 3px; overflow-x: auto; }
+.hour { flex: 1; min-width: 26px; display: flex; flex-direction: column; background: none; border: 0; padding: 0; }
+.bar { flex: 1; position: relative; border-bottom: 3px solid var(--ink); }
+.bar i, .bar b { position: absolute; left: 0; right: 0; }
+.bar i { bottom: 0; background: var(--ink); opacity: .32; }
+.bar b { height: 2px; background: var(--ink); }
+.hour[aria-pressed="true"] i { opacity: 1; }
+.hour span { font-size: 14px; padding-top: 4px; }
+footer { font-size: 14px; padding: 12px 0; border-top: 1px solid var(--ink); }
+a { color: inherit; }
+
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; grid-template-rows: auto; }
+  header { flex-wrap: wrap; }
+  header span { order: 3; width: 100%; text-align: left; margin: 0; }
+  #refresh { margin-left: auto; }
+}

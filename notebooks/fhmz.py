@@ -30,12 +30,12 @@ def fetch_fhmz(start, end):
     """Satni podaci za dane start..end. Indeks je vrijeme tačno kako ga FHMZ označava."""
     records, day = [], start.normalize()
     while day <= end:
-        last = min(day + pd.Timedelta(days=6), end.normalize())   # mali blokovi: prazan period ne ruši ostale
+        last = min(day + pd.Timedelta(days=6), end.normalize())
         query = urllib.parse.urlencode({
             "pollutant": 379, "aqdata_type": 0, "station": 13,
             "begin_date": day.strftime("%d.%m.%Y."), "end_date": last.strftime("%d.%m.%Y.")})
         block = get_json(f"{URL}?{query}")
-        print(f"FHMZ {day:%d.%m.%Y} - {last:%d.%m.%Y}: {len(block)} zapisa --- URL: {URL}?{query}")
+        print(f"FHMZ {day:%d.%m.%Y} - {last:%d.%m.%Y}: {len(block)} zapisa")
         records += block
         day = last + pd.Timedelta(days=1)
         time.sleep(1)   # najviše jedan zahtjev u pola sekunde

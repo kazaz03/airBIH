@@ -10,9 +10,7 @@ import airbih_model
 from airbih_model import TZ, best_time, forecast, prepare_inputs
 from fhmz import fetch_fhmz
 
-HOURS_TO_UTC = 2   # FHMZ označava kraj sata, UTC+1 (zimi)
-# Model je treniran s 30 dana historije. FHMZ trenutno daje manje, pa je dozvoljen minimum 21 dan.
-airbih_model.MIN_HISTORY_H = 21 * 24
+HOURS_TO_UTC = 2
 
 now = pd.Timestamp.now(tz="UTC").tz_localize(None)
 start = (now - pd.Timedelta(days=45)).floor("D")
@@ -38,7 +36,7 @@ df = prepare_inputs(pm25, metar, joblib.load(bundle)["thresholds"])
 print(f"Historija: {len(df) / 24:.1f} dana, popunjeno PM2.5: {df.pm25_target.notna().mean():.0%}")
 result = forecast(bundle, df)
 
-result = result[result.lokalno_vrijeme > pd.Timestamp.now(tz=TZ)]   # samo budući sati
+result = result[result.lokalno_vrijeme > pd.Timestamp.now(tz=TZ)]
 print(result.to_string(index=False))
 print("Najčistiji termin:", best_time(result))
 print("Izvor podataka: Federalni hidrometeorološki zavod (FHMZ), https://zrak.fhmzbih.gov.ba")

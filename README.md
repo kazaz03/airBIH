@@ -36,6 +36,15 @@ python -m venv .venv
 .venv\Scripts\python.exe -m notebook notebooks/airBIH_colab.ipynb
 ```
 
+## Pokretanje web aplikacije
+```
+cd notebooks
+pip install fastapi uvicorn
+uvicorn api:app --reload
+```
+
+Web aplikaciji se pristupa na http://localhost:8000
+
 ## Podaci
 
 | Izvor | Sadržaj | Uloga |

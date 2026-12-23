@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="bs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>airBIH: zrak na Ilidži</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <strong>airBIH, Ilidža</strong>
+    <span id="measured"></span>
+    <button id="refresh" type="button">Osvježi</button>
+  </header>
+
+  <main>
+    <section class="now" aria-live="polite">
+      <h1 id="headline">Učitavam prognozu…</h1>
+      <p id="advice">Ovo može potrajati do pola minute.</p>
+      <p id="detail"></p>
+    </section>
+
+    <figure>
+      <canvas id="specks" width="480" height="360" aria-hidden="true"></canvas>
+      <figcaption id="caption"></figcaption>
+    </figure>
+
+    <section class="day">
+      <h2 id="best">Naredna 24 sata</h2>
+      <p class="hint">Dodirnite sat za detalje. Crtica iznad stupca je oprezna gornja procjena.</p>
+      <div id="chart"></div>
+    </section>
+  </main>
+
+  <footer>
+    Izvor mjerenja PM2.5: <a href="https://zrak.fhmzbih.gov.ba">Federalni hidrometeorološki zavod (FHMZ)</a>.
+    Vrijeme: METAR LQSA. Procjena modela, nije medicinski savjet.
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

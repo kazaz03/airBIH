@@ -1,23 +1,30 @@
 # airBIH
 
-Predikcija zagađenja zraka (PM2.5) u Sarajevu pomoću neuronskih mreža LSTM i GRU, na osnovu EEA mjerenja i meteoroloških podataka s aerodroma Sarajevo (METAR). Model se poredi s jednostavnom prognozom i sa zvaničnom evropskom prognozom CAMS.
+Prognoza zagađenja zraka (PM2.5) na Ilidži u Sarajevu za naredna 24 sata pomoću neuronskih mreža LSTM i GRU, na osnovu EEA mjerenja i meteoroloških podataka s aerodroma Sarajevo (METAR). Model se poredi s jednostavnom prognozom i sa zvaničnom evropskom prognozom CAMS.
 
 Projekat iz predmeta Metode i primjena vještačke inteligencije, Elektrotehnički fakultet Sarajevo.
 
+**Aplikacija:** https://airbih.onrender.com (besplatni server se uspava kad nema posjeta, pa prvo otvaranje može trajati oko minute)
+
 ## Kako je projekat organizovan
 
-Razvoj (analiza podataka, čišćenje, treniranje i evaluacija modela) radi se u **jednom Colab notebooku**, podijeljenom po poglavljima dokumentacije. Notebook sam preuzima podatke, pa ne treba ništa instalirati.
-
-Na kraju se istrenirani model preuzima iz Colaba i dodaje u repo, gdje ga koristi korisnički interfejs.
+Analiza podataka, čišćenje, treniranje i evaluacija rade se u Colabu. Istrenirane mreže se zatim izvoze u fajl koji koristi web aplikacija, pa aplikacija ništa ne uči, nego samo računa prognozu.
 
 ```
 notebooks/
-  airBIH_colab.ipynb   glavni notebook: podaci, analiza, model, evaluacija
+  airBIH_colab.ipynb      ranija verzija notebooka (LSTM i GBM)
+  airbih_model.py         priprema podataka i model iz ranije verzije
+  today.py                prognoza ranijeg modela u konzoli
+  api.py                  web aplikacija (FastAPI)
+  gru.py                  priprema ulaza i prognoza GRU modela
+  zajednicko.py           čišćenje METAR-a, kategorije zraka i preporuke
+  fhmz.py                 preuzimanje PM2.5 mjerenja uživo
+  models/gru_ilidza.npz   istrenirani GRU koji koristi aplikacija
+  models/airbih.joblib    raniji model
+web/                      stranica aplikacije
 src/
-  download_data.py     preuzimanje sirovih podataka za lokalni rad
-  export_csv.py        izvoz sirovih podataka u CSV
-model/                 istrenirani model i parametri pripreme podataka (dodaje se na kraju)
-ui/                    korisnički interfejs (dodaje se na kraju)
+  download_data.py        preuzimanje sirovih podataka za lokalni rad
+  export_csv.py           izvoz sirovih podataka u CSV
 ```
 
 ## Pokretanje u Colabu
@@ -55,5 +62,6 @@ Prognozu daje GRU (`notebooks/gru.py`), prosjek pet mreža iz `notebooks/models/
 | EEA Air Quality Download Service | satni PM2.5, stanica Sarajevo-Ilidža (BA0043A), 2021-2025 | cilj predikcije |
 | Iowa Environmental Mesonet | METAR izvještaji aerodroma Sarajevo (LQSA), 2021-2025 | ulazi modela |
 | Open-Meteo (CAMS Europe) | evropska prognoza PM2.5 za lokaciju stanice | samo poređenje |
+| FHMZ | PM2.5 uživo, stanica Ilidža | ulaz web aplikacije |
 
 Podaci se ne čuvaju u repozitoriju.

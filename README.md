@@ -12,19 +12,20 @@ Analiza podataka, čišćenje, treniranje i evaluacija rade se u Colabu. Istreni
 
 ```
 notebooks/
-  airBIH_colab.ipynb      ranija verzija notebooka (LSTM i GBM)
-  airbih_model.py         priprema podataka i model iz ranije verzije
-  today.py                prognoza ranijeg modela u konzoli
-  api.py                  web aplikacija (FastAPI)
-  gru.py                  priprema ulaza i prognoza GRU modela
-  zajednicko.py           čišćenje METAR-a, kategorije zraka i preporuke
-  fhmz.py                 preuzimanje PM2.5 mjerenja uživo
-  models/gru_ilidza.npz   istrenirani GRU koji koristi aplikacija
-  models/airbih.joblib    raniji model
-web/                      stranica aplikacije
+  airBIH_colab.ipynb          glavni notebook: podaci, analiza, LSTM i GRU, evaluacija
+  airBIH_colab_raniji.ipynb   ranija verzija notebooka (LSTM i GBM)
+  airbih_model.py             priprema podataka i model iz ranije verzije
+  today.py                    prognoza ranijeg modela u konzoli
+  api.py                      web aplikacija (FastAPI)
+  gru.py                      priprema ulaza i prognoza GRU modela
+  zajednicko.py               čišćenje METAR-a, kategorije zraka i preporuke
+  fhmz.py                     preuzimanje PM2.5 mjerenja uživo
+  models/gru_ilidza.npz       istrenirani GRU koji koristi aplikacija
+  models/airbih.joblib        raniji model
+web/                          stranica aplikacije
 src/
-  download_data.py        preuzimanje sirovih podataka za lokalni rad
-  export_csv.py           izvoz sirovih podataka u CSV
+  download_data.py            preuzimanje sirovih podataka za lokalni rad
+  export_csv.py               izvoz sirovih podataka u CSV
 ```
 
 ## Pokretanje u Colabu
@@ -33,15 +34,17 @@ Otvori notebook direktno s GitHuba:
 
 https://colab.research.google.com/github/kazaz03/airBIH/blob/main/notebooks/airBIH_colab.ipynb
 
-Zatim **Runtime → Run all**. Izmjene se čuvaju nazad u repo preko **File → Save a copy in GitHub**.
+Rezultati su sačuvani u notebooku, pa se mogu pregledati i bez pokretanja. Za ponovno pokretanje potreban je Google Drive folder `MPVI Projekat` s podacima i sačuvanim rezultatima treniranja.
 
 ## Pokretanje lokalno
 
 ```
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m notebook notebooks/airBIH_colab.ipynb
+.venv\Scripts\python.exe -m notebook notebooks/airBIH_colab_raniji.ipynb
 ```
+
+Ovo pokreće raniju verziju. Glavni notebook radi samo u Colabu, jer koristi Google Drive.
 
 ## Pokretanje web aplikacije
 ```

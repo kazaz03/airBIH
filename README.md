@@ -1,6 +1,6 @@
 # airBIH
 
-Predikcija zagađenja zraka (PM2.5) u Sarajevu pomoću LSTM neuronske mreže, na osnovu EEA mjerenja i meteoroloških podataka s aerodroma Sarajevo (METAR). Model se poredi s jednostavnom prognozom i sa zvaničnom evropskom prognozom CAMS.
+Predikcija zagađenja zraka (PM2.5) u Sarajevu pomoću neuronskih mreža LSTM i GRU, na osnovu EEA mjerenja i meteoroloških podataka s aerodroma Sarajevo (METAR). Model se poredi s jednostavnom prognozom i sa zvaničnom evropskom prognozom CAMS.
 
 Projekat iz predmeta Metode i primjena vještačke inteligencije, Elektrotehnički fakultet Sarajevo.
 
@@ -38,12 +38,15 @@ python -m venv .venv
 
 ## Pokretanje web aplikacije
 ```
-cd notebooks
-pip install fastapi uvicorn
-uvicorn api:app --reload
+pip install -r requirements-web.txt
+uvicorn api:app --app-dir notebooks
 ```
 
 Web aplikaciji se pristupa na http://localhost:8000
+
+Za objavu na Renderu: build `pip install -r requirements-web.txt`, start `uvicorn api:app --app-dir notebooks --host 0.0.0.0 --port $PORT`.
+
+Prognozu daje GRU (`notebooks/gru.py`), prosjek pet mreža iz `notebooks/models/gru_ilidza.npz`. Mreže su učene na podacima 2021-2023. PM2.5 se uživo preuzima s FHMZ-a, a vrijeme iz METAR izvještaja. Oprezna gornja procjena je 80. percentil greške na podacima iz 2023.
 
 ## Podaci
 

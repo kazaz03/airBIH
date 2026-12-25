@@ -2,21 +2,20 @@
 import io
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 
-from airbih_model import ADVICE, NAMES, TZ, band, best_time, forecast, prepare_inputs
 from fhmz import fetch_fhmz
+from gru import prognoza
+from zajednicko import ADVICE, NAMES, TZ, band, best_time
 
 HERE = Path(__file__).resolve().parent
-BUNDLE = HERE / "models" / "airbih.joblib"
-HOURS_TO_UTC = 2   # pretpostavka: FHMZ označava kraj sata u UTC+1
 CACHE_SECONDS, MIN_REFRESH_SECONDS = 900, 60
 
 app = FastAPI()
@@ -31,23 +30,37 @@ def fetch_metar(start, end):
               ("tz", "Etc/UTC"), ("format", "onlycomma"), ("missing", "M"),
               ("report_type", 3), ("report_type", 4)]
     url = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?" + urllib.parse.urlencode(params)
-    with urllib.request.urlopen(url, timeout=120) as response:
-        metar = pd.read_csv(io.BytesIO(response.read()), na_values=["M"], low_memory=False)
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                raw = response.read()
+            break
+        except urllib.error.HTTPError as error:   # 429: servis traži pauzu između zahtjeva
+            if error.code != 429 or attempt == 3:
+                raise
+            time.sleep(4)
+    metar = pd.read_csv(io.BytesIO(raw), na_values=["M"], low_memory=False)
     metar["valid"] = pd.to_datetime(metar.valid)
     return metar
 
 
+def to_utc(pm25):
+    """FHMZ označava kraj sata po lokalnom vremenu (provjereno s EEA, zima i ljeto) -> početak sata u UTC."""
+    pm25 = pm25.copy()
+    pm25.index = (pm25.index.tz_localize(TZ, ambiguous="NaT", nonexistent="NaT")
+                  .tz_convert("UTC").tz_localize(None) - pd.Timedelta(hours=1))
+    return pm25[pm25.index.notna()]
+
+
 def build_forecast():
     now = pd.Timestamp.now(tz="UTC").tz_localize(None)
-    start = (now - pd.Timedelta(days=35)).floor("D")
-    pm25 = fetch_fhmz(start, now + pd.Timedelta(days=1))
-    pm25.index -= pd.Timedelta(hours=HOURS_TO_UTC)
+    start = (now - pd.Timedelta(days=4)).floor("D")
+    pm25 = to_utc(fetch_fhmz(start, now + pd.Timedelta(days=1)))
     pm25 = pm25[:pm25.last_valid_index()]
     metar = fetch_metar(start, now + pd.Timedelta(days=1))
 
-    df = prepare_inputs(pm25, metar, joblib.load(BUNDLE)["thresholds"])
-    result = forecast(BUNDLE, df)
-    result = result[result.lokalno_vrijeme > pd.Timestamp.now(tz=TZ)]
+    result = prognoza(pm25, metar)
+    result = result[result.lokalno_vrijeme >= pd.Timestamp.now(tz=TZ).floor("h")]   # od tekućeg sata
     if len(result) < 3:
         raise ValueError("Zadnja mjerenja su prestara za prognozu.")
 

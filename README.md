@@ -4,7 +4,7 @@ Prognoza zagađenja zraka (PM2.5) na Ilidži u Sarajevu za naredna 24 sata pomo�
 
 Projekat iz predmeta Metode i primjena vještačke inteligencije, Elektrotehnički fakultet Sarajevo.
 
-**Aplikacija:** https://airbih.onrender.com (besplatni server se uspava kad nema posjeta, pa prvo otvaranje može trajati oko minute)
+**Aplikacija:** https://airbih.onrender.com
 
 ## Kako je projekat organizovan
 
